@@ -1,0 +1,62 @@
+{
+    "name": "DiscordLogin",
+    "version": "1.0.0",
+    "author": ["CrabStudiosMC"],
+    "descriptionmsg": "discordlogin-desc",
+    "license-name": "GPL-3.0-only",
+    "type": "other",
+    "requires": { "MediaWiki": ">= 1.45.0" },
+    "AutoloadNamespaces": { "MediaWiki\\Extension\\DiscordLogin\\": "includes/" },
+    "MessagesDirs": { "DiscordLogin": ["i18n"] },
+    "SpecialPages": {
+        "DiscordLogin": {
+            "class": "MediaWiki\\Extension\\DiscordLogin\\SpecialDiscordLogin",
+            "services": ["AuthManager", "DiscordLogin.Client"]
+        }
+    },
+    "ServiceWiringFiles": ["includes/ServiceWiring.php"],
+    "AuthManagerAutoConfig": {
+        "primaryauth": {
+            "DiscordLogin": {
+                "class": "MediaWiki\\Extension\\DiscordLogin\\DiscordProvider",
+                "sort": 5
+            }
+        }
+    },
+    "callback": "MediaWiki\\Extension\\DiscordLogin\\Hooks::register",
+    "ResourceModules": {
+        "ext.discordLogin.styles": {
+            "styles": [ "resources/buttons.css" ]
+        }
+    },
+    "ResourceFileModulePaths": {
+        "localBasePath": "",
+        "remoteExtPath": "DiscordLogin"
+    },
+    "Hooks": {
+        "BeforePageDisplay": "MediaWiki\\Extension\\DiscordLogin\\Hooks::styles",
+        "AuthChangeFormFields": "MediaWiki\\Extension\\DiscordLogin\\Hooks::loginForm",
+        "GetPreferences": "MediaWiki\\Extension\\DiscordLogin\\Hooks::preferences",
+        "LoadExtensionSchemaUpdates": "MediaWiki\\Extension\\DiscordLogin\\Hooks::schema",
+        "SkinTemplateNavigation::Universal": "MediaWiki\\Extension\\DiscordLogin\\Hooks::navigation",
+        "getUserPermissionsErrors": "MediaWiki\\Extension\\DiscordLogin\\Hooks::permissions",
+        "AuthManagerVerifyAuthentication": "MediaWiki\\Extension\\DiscordLogin\\Hooks::verify"
+    },
+    "AvailableRights": ["discordlogin-bypass"],
+    "GroupPermissions": { "sysop": { "discordlogin-bypass": true } },
+    "config": {
+        "DiscordLoginClientId": { "value": "" },
+        "DiscordLoginClientSecret": { "value": "" },
+        "DiscordLoginGuildId": { "value": "" },
+        "DiscordLoginRedirectUri": { "value": "" },
+        "DiscordLoginRequireLinkForEditing": { "value": true },
+        "DiscordLoginDisableRegistration": { "value": false },
+        "DiscordLoginAllowNewMembers": { "value": true },
+        "DiscordLoginButtonStyle": { "value": "discord" },
+        "DiscordLoginRequiredRoles": { "value": [] },
+        "DiscordLoginInviteUrl": { "value": "" },
+        "DiscordLoginAllowUnlink": { "value": true },
+        "DiscordLoginMembershipMaxAge": { "value": 0 }
+    },
+    "manifest_version": 2
+}

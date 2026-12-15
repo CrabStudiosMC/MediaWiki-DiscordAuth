@@ -1,0 +1,105 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+.discordlogin-discord,
+.discordlogin-minimal,
+.discordlogin-retro {
+    --dl-bg: #5865f2;
+    --dl-hover: #4752c4;
+    --dl-color: #fff;
+    --dl-icon: #fff;
+    --dl-border: 1px solid transparent;
+    --dl-radius: 6px;
+    --dl-font: 600 14px/20px sans-serif;
+}
+
+.discordlogin-minimal {
+    --dl-bg: #fff;
+    --dl-hover: #f1f3ff;
+    --dl-color: #242639;
+    --dl-icon: #5865f2;
+    --dl-border: 1px solid #b4bbca;
+    --dl-radius: 5px;
+}
+
+.discordlogin-retro {
+    --dl-bg: #3564de;
+    --dl-hover: #4776f0;
+    --dl-border: 2px solid #000;
+    --dl-radius: 0;
+    --dl-font: 12px/16px Minecraftia, monospace;
+    --dl-shadow: inset 2px 2px #89afff, inset 0 -1px #193477;
+    --dl-text-shadow: 2px 2px #3f3f3f;
+    --dl-texture: url( texture.svg );
+}
+
+.mw-list-item > a.discordlogin-button,
+#userloginForm .discordlogin-button {
+    display: inline-flex;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    gap: 9px;
+    min-height: 34px;
+    padding: 5px 14px;
+    background: var( --dl-bg ) var( --dl-texture, none );
+    color: var( --dl-color ) !important;
+    border: var( --dl-border );
+    border-radius: var( --dl-radius );
+    box-shadow: var( --dl-shadow, none );
+    text-shadow: var( --dl-text-shadow, none );
+    font: var( --dl-font );
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+#userloginForm .discordlogin-button {
+    width: 100%;
+    min-height: 40px;
+}
+
+.discordlogin-button > .vector-icon {
+    display: none;
+}
+
+.mw-list-item > a.discordlogin-button::before,
+#userloginForm .discordlogin-button::before {
+    content: "";
+    width: 20px;
+    height: 16px;
+    flex: none;
+    background: var( --dl-icon );
+}
+
+#pt-discordlogin .vector-icon,
+.mw-list-item > a.discordlogin-button::before,
+#userloginForm .discordlogin-button::before {
+    mask: url( discord.svg ) center / contain no-repeat;
+}
+
+.discordlogin-minimal .mw-list-item > a.discordlogin-button,
+.discordlogin-minimal #userloginForm .discordlogin-button {
+    gap: 0;
+    padding-left: 56px;
+    background-image: linear-gradient( #dce0e9, #dce0e9 );
+    background-position: 42px center;
+    background-size: 1px 18px;
+    background-repeat: no-repeat;
+}
+
+.discordlogin-minimal .mw-list-item > a.discordlogin-button::before,
+.discordlogin-minimal #userloginForm .discordlogin-button::before {
+    position: absolute;
+    left: 11px;
+}
+
+.mw-list-item > a.discordlogin-button:hover,
+#userloginForm .discordlogin-button:hover {
+    background-color: var( --dl-hover );
+    text-decoration: none;
+}
+
+.mw-list-item > a.discordlogin-button:active,
+#userloginForm .discordlogin-button:active {
+    transform: translateY( 1px );
+    filter: brightness( 0.9 );
+}
