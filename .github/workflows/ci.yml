@@ -80,4 +80,4 @@ jobs:
           sha256sum -c DiscordLogin.zip.sha256
           gh release create "$GITHUB_REF_NAME" DiscordLogin.zip DiscordLogin.zip.sha256 \
             --repo "$GITHUB_REPOSITORY" --verify-tag --title "DiscordLogin $GITHUB_REF_NAME" \
-            --notes-from-tag
+            --generate-notes
