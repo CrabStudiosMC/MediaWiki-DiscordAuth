@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build installable ZIP
+        run: |
+          version=$(jq -er '.version' extension.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Expected tag v$version to match extension.json"
+            exit 1
+          fi
+          mkdir dist
+          git archive --format=zip --prefix=DiscordLogin/ -o dist/DiscordLogin.zip HEAD -- \
+            extension.json includes i18n maintenance resources sql LICENSE README.md LocalSettings.example.php docs/images
+          cd dist
+          unzip -tq DiscordLogin.zip
+          sha256sum DiscordLogin.zip > DiscordLogin.zip.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: DiscordLogin
+          path: dist/
+          if-no-files-found: error
+
+  test:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        mediawiki: ['1.45', '1.46']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: DiscordLogin
+          path: dist
+      - name: Test the release on MediaWiki ${{ matrix.mediawiki }}
+        working-directory: dist
+        run: |
+          sha256sum -c DiscordLogin.zip.sha256
+          unzip -q DiscordLogin.zip
+          docker run --rm --network none \
+            -v "$PWD:/package:ro" -v "$GITHUB_WORKSPACE/tests:/checks:ro" \
+            mediawiki:${{ matrix.mediawiki }} sh /checks/installation.sh
+
+  release:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: DiscordLogin
+      - name: Publish tested package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c DiscordLogin.zip.sha256
+          gh release create "$GITHUB_REF_NAME" DiscordLogin.zip DiscordLogin.zip.sha256 \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "DiscordLogin $GITHUB_REF_NAME" \
+            --notes-from-tag
