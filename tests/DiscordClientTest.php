@@ -15,8 +15,9 @@ if ( PHP_SAPI !== 'cli' ) {
 
 $root = getenv( 'MW_INSTALL_PATH' ) ?: dirname( __DIR__, 3 );
 require "$root/vendor/autoload.php";
+$configDir = is_dir( "$root/includes/Config" ) ? "Config" : "config";
 foreach ( [ 'Config', 'MutableConfig', 'IterableConfig', 'HashConfig' ] as $class ) {
-    require_once "$root/includes/config/$class.php";
+    require_once "$root/includes/$configDir/$class.php";
 }
 require_once __DIR__ . '/../includes/Links.php';
 require_once __DIR__ . '/../includes/DiscordClient.php';
